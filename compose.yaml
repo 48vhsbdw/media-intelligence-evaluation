@@ -1,0 +1,30 @@
+name: media-intelligence-evaluation
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: evaluation
+      POSTGRES_PASSWORD: local-evaluation
+      POSTGRES_DB: evaluation
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U evaluation -d evaluation" ]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    tmpfs:
+      - /var/lib/postgresql/data
+  evaluation:
+    build:
+      context: ..
+      dockerfile: media-intelligence-evaluation/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      EVALUATION_DATABASE_URL: postgresql://evaluation:local-evaluation@db/evaluation
+      HOME: /tmp
+    volumes:
+      - ../media-intelligence:/study/media-intelligence:ro
+      - .:/study/media-intelligence-evaluation:ro
+      - ./results:/study/media-intelligence-evaluation/results
+    command: [ "python", "run.py", "full" ]
