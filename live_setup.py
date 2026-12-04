@@ -25,17 +25,33 @@ class Instance:
         self.token = secrets.token_hex(32)
         self.directory = directory
         self.process = None
-        self.env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1",
-                    "PYTHONPATH": str(REFERENCE / "src"), "DATABASE_URL": database_url,
-                    "LOCAL_API_TOKEN": self.token, "ORGANIZATION_ID": organization,
-                    "DIRECTORY_FILE": str(directory)}
+        self.env = {
+            **os.environ,
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "PYTHONPATH": str(REFERENCE / "src"),
+            "DATABASE_URL": database_url,
+            "LOCAL_API_TOKEN": self.token,
+            "ORGANIZATION_ID": organization,
+            "DIRECTORY_FILE": str(directory),
+        }
         self.client = httpx.Client(base_url=self.url, trust_env=False, timeout=15)
 
     def start(self):
         self.process = subprocess.Popen(
-            [sys.executable, "-m", "uvicorn", "media_intelligence.main:app",
-             "--host", "127.0.0.1", "--port", str(self.port), "--no-access-log"],
-            cwd=REFERENCE, env=self.env)
+            [
+                sys.executable,
+                "-m",
+                "uvicorn",
+                "media_intelligence.main:app",
+                "--host",
+                "127.0.0.1",
+                "--port",
+                str(self.port),
+                "--no-access-log",
+            ],
+            cwd=REFERENCE,
+            env=self.env,
+        )
         for _ in range(100):
             if self.process.poll() is not None:
                 raise RuntimeError(f"{self.organization} exited during startup")
@@ -58,25 +74,47 @@ class Instance:
             self.process = None
 
     def request(self, method, path, body=None, *, expected=200, token=None):
-        headers = {"Authorization": "Bearer " + (self.token if token is None else token)}
+        headers = {
+            "Authorization": "Bearer " + (self.token if token is None else token)
+        }
         response = self.client.request(method, path, json=body, headers=headers)
-        assert response.status_code == expected, (method, path, response.status_code, response.text)
+        assert response.status_code == expected, (
+            method,
+            path,
+            response.status_code,
+            response.text,
+        )
         return response.json()
 
     def create(self, kind, fields, visibility="private"):
-        return self.request("POST", "/objects", {"type": kind, "data": fields,
-                            "visibility": visibility}, expected=201)
+        return self.request(
+            "POST",
+            "/objects",
+            {"type": kind, "data": fields, "visibility": visibility},
+            expected=201,
+        )
 
     def link(self, kind, source, target, visibility="public"):
-        return self.create("Relation", {"relation_type": kind, "source": {"id": source["id"]},
-                           "target": {"id": target["id"]}}, visibility)
+        return self.create(
+            "Relation",
+            {
+                "relation_type": kind,
+                "source": {"id": source["id"]},
+                "target": {"id": target["id"]},
+            },
+            visibility,
+        )
 
     def issue_key(self, recipient):
-        return self.request("POST", "/subscribers", {"recipient": recipient}, expected=201)["key"]
+        return self.request(
+            "POST", "/subscribers", {"recipient": recipient}, expected=201
+        )["key"]
 
     def subscribe(self, url, key):
         self.stop()
-        self.directory.write_text(json.dumps({"subscriptions": {"org-a": {"url": url, "key": key}}}))
+        self.directory.write_text(
+            json.dumps({"subscriptions": {"org-a": {"url": url, "key": key}}})
+        )
         self.start()
 
     def pull(self, expected=200):
@@ -93,11 +131,17 @@ def running_instance(admin, admin_url, organization, port, directory):
     database = sql.Identifier(name)
     url = make_url(admin_url).set(drivername="postgresql+psycopg", database=name)
     admin.execute(sql.SQL("CREATE DATABASE {}").format(database))
-    instance = Instance(organization, port, url.render_as_string(hide_password=False), directory)
+    instance = Instance(
+        organization, port, url.render_as_string(hide_password=False), directory
+    )
     try:
         directory.write_text('{"subscriptions": {}}')
-        subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"],
-                       cwd=REFERENCE, env=instance.env, check=True)
+        subprocess.run(
+            [sys.executable, "-m", "alembic", "upgrade", "head"],
+            cwd=REFERENCE,
+            env=instance.env,
+            check=True,
+        )
         instance.start()
         yield instance
     finally:
@@ -110,9 +154,13 @@ def running_instance(admin, admin_url, organization, port, directory):
 def controlled_provider(key):
     # Der Test legt fest, welches Paket der reguläre Abruf als Nächstes erhält.
     current = {}
+
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
-            if self.path != "/exchange/public" or self.headers.get("Authorization") != "Bearer " + key:
+            if (
+                self.path != "/exchange/public"
+                or self.headers.get("Authorization") != "Bearer " + key
+            ):
                 self.send_error(403)
                 return
             payload = json.dumps(current["package"]).encode()
