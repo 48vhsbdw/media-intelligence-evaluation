@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 REFERENCE = ROOT.parent / "media-intelligence"
-EXPECTED_COMMIT = "a319037695a8c0c5e72b9324bf80204e60436423"
+EXPECTED_COMMIT = "9cf77b253f0bfa251db7ea087dd0001d744662f8"
 
 
 def reference_commit():

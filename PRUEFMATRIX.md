@@ -1,6 +1,6 @@
 # Prüfmatrix
 
-Die Matrix beschreibt, welche Ergebnisse nach den Kriterien aus Kapitel 4 zu erwarten sind. Die Tests beziehen sich auf Commit `a319037695a8c0c5e72b9324bf80204e60436423` der Referenzimplementierung. A und B stehen für die beteiligten Organisationen. Über die Kennung (z. B. M01) lässt sich jeder Test im Laufprotokoll unter `results/` wiederfinden.
+Die Matrix beschreibt, welche Ergebnisse nach den Kriterien aus Kapitel 4 zu erwarten sind. Die Tests beziehen sich auf Commit `9cf77b253f0bfa251db7ea087dd0001d744662f8` der Referenzimplementierung. A und B stehen für die beteiligten Organisationen. Über die Kennung (z. B. M01) lässt sich jeder Test im Laufprotokoll unter `results/` wiederfinden.
 
 | ID | Fall | Kriterien | Was wird geprüft? | Erwartetes Ergebnis |
 |---|---|---|---|---|

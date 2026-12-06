@@ -8,7 +8,7 @@ Die Tests prüfen die Kriterien K1–K9 aus Kapitel 4 mit synthetischen Daten. D
 
 ## Ausführen
 
-Docker mit Compose wird benötigt. Die Referenzimplementierung muss unter `../media-intelligence` auf Commit `a319037695a8c0c5e72b9324bf80204e60436423` liegen. Die Befehle im Evaluationsverzeichnis ausführen.
+Docker mit Compose wird benötigt. Die Referenzimplementierung muss unter `../media-intelligence` auf Commit `9cf77b253f0bfa251db7ea087dd0001d744662f8` liegen. Die Befehle im Evaluationsverzeichnis ausführen.
 
 ```sh
 docker compose up --build --abort-on-container-exit --exit-code-from evaluation
