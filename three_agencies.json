@@ -1,26 +1,244 @@
 {
-  "title": "Gemeinsame Auswertung unabhängiger Beobachtungen durch Behörde C",
-  "file_content": "synthetic sample A",
-  "sources": {
-    "org-a": {"case": "A-17", "case_visibility": "public", "filename": "bild-01.jpg"},
-    "org-b": {"case": "B-24", "case_visibility": "private"}
+  "title": "Kontextgewinn für Behörde A durch den Abruf bei B und C",
+  "recipient": "org-a",
+  "agencies": {
+    "org-a": {
+      "case": "A-17",
+      "case_visibility": "private",
+      "media": [
+        {
+          "media": "A1",
+          "content": "synthetic sample 1"
+        },
+        {
+          "media": "A2",
+          "content": "synthetic sample 2"
+        },
+        {
+          "media": "A3",
+          "content": "synthetic sample 3"
+        }
+      ]
+    },
+    "org-b": {
+      "case": "B-24",
+      "case_visibility": "public",
+      "media": [
+        {
+          "media": "B1",
+          "content": "synthetic sample 1",
+          "filename": "spur-07.jpg",
+          "hosting": "https://b.invalid/07"
+        }
+      ]
+    },
+    "org-c": {
+      "case": "C-31",
+      "case_visibility": "private",
+      "media": [
+        {
+          "media": "C1",
+          "content": "synthetic sample 1"
+        },
+        {
+          "media": "C2",
+          "content": "synthetic sample 4"
+        },
+        {
+          "media": "C3",
+          "content": "synthetic sample 5"
+        }
+      ],
+      "series": "C-S1"
+    }
   },
-  "recipient": "org-c",
   "phases": [
     {
-      "name": "Ausgangslage vor dem ersten Abruf",
+      "name": "Lokaler Bestand von A",
       "pull": null,
-      "expected": {"hash_origins": [], "filenames_by_hash_origin": {}, "cases_by_hash_origin": {}, "visible_cases": [], "matches": [], "case_paths": [], "hidden_objects_visible": []}
+      "expected": {
+        "media": {
+          "A1": {
+            "sha256_of": "synthetic sample 1",
+            "cases": [
+              "A-17"
+            ],
+            "filenames": [],
+            "hosting": [],
+            "series": []
+          },
+          "A2": {
+            "sha256_of": "synthetic sample 2",
+            "cases": [
+              "A-17"
+            ],
+            "filenames": [],
+            "hosting": [],
+            "series": []
+          },
+          "A3": {
+            "sha256_of": "synthetic sample 3",
+            "cases": [
+              "A-17"
+            ],
+            "filenames": [],
+            "hosting": [],
+            "series": []
+          }
+        },
+        "exact_hash_pairs": [],
+        "visible_cases": [
+          "A-17"
+        ],
+        "object_count": 13,
+        "unexpected_hits": [],
+        "private_imports": []
+      }
     },
     {
-      "name": "C kennt die Beobachtung und den freigegebenen Kontext von A",
-      "pull": "org-a",
-      "expected": {"hash_origins": ["org-a"], "filenames_by_hash_origin": {"org-a": ["bild-01.jpg"]}, "cases_by_hash_origin": {"org-a": ["A-17"]}, "visible_cases": ["A-17"], "matches": [], "case_paths": [], "hidden_objects_visible": []}
-    },
-    {
-      "name": "C erkennt die unabhängige Übereinstimmung mit B",
+      "name": "Nach dem Abruf bei B",
       "pull": "org-b",
-      "expected": {"hash_origins": ["org-a", "org-b"], "filenames_by_hash_origin": {"org-a": ["bild-01.jpg"], "org-b": []}, "cases_by_hash_origin": {"org-a": ["A-17"], "org-b": []}, "visible_cases": ["A-17"], "matches": [["exact-hash", "org-a", "org-b"]], "case_paths": [["org-a", "A-17"]], "hidden_objects_visible": []}
+      "expected": {
+        "media": {
+          "A1": {
+            "sha256_of": "synthetic sample 1",
+            "cases": [
+              "A-17"
+            ],
+            "filenames": [],
+            "hosting": [],
+            "series": []
+          },
+          "A2": {
+            "sha256_of": "synthetic sample 2",
+            "cases": [
+              "A-17"
+            ],
+            "filenames": [],
+            "hosting": [],
+            "series": []
+          },
+          "A3": {
+            "sha256_of": "synthetic sample 3",
+            "cases": [
+              "A-17"
+            ],
+            "filenames": [],
+            "hosting": [],
+            "series": []
+          },
+          "B1": {
+            "sha256_of": "synthetic sample 1",
+            "cases": [
+              "B-24"
+            ],
+            "filenames": [
+              "spur-07.jpg"
+            ],
+            "hosting": [
+              "https://b.invalid/07"
+            ],
+            "series": []
+          }
+        },
+        "exact_hash_pairs": [
+          "A1/B1"
+        ],
+        "visible_cases": [
+          "A-17",
+          "B-24"
+        ],
+        "object_count": 22,
+        "unexpected_hits": [],
+        "private_imports": []
+      }
+    },
+    {
+      "name": "Nach dem Abruf bei C",
+      "pull": "org-c",
+      "expected": {
+        "media": {
+          "A1": {
+            "sha256_of": "synthetic sample 1",
+            "cases": [
+              "A-17"
+            ],
+            "filenames": [],
+            "hosting": [],
+            "series": []
+          },
+          "A2": {
+            "sha256_of": "synthetic sample 2",
+            "cases": [
+              "A-17"
+            ],
+            "filenames": [],
+            "hosting": [],
+            "series": []
+          },
+          "A3": {
+            "sha256_of": "synthetic sample 3",
+            "cases": [
+              "A-17"
+            ],
+            "filenames": [],
+            "hosting": [],
+            "series": []
+          },
+          "B1": {
+            "sha256_of": "synthetic sample 1",
+            "cases": [
+              "B-24"
+            ],
+            "filenames": [
+              "spur-07.jpg"
+            ],
+            "hosting": [
+              "https://b.invalid/07"
+            ],
+            "series": []
+          },
+          "C1": {
+            "sha256_of": "synthetic sample 1",
+            "cases": [],
+            "filenames": [],
+            "hosting": [],
+            "series": [
+              "C-S1"
+            ]
+          },
+          "C2": {
+            "sha256_of": "synthetic sample 4",
+            "cases": [],
+            "filenames": [],
+            "hosting": [],
+            "series": [
+              "C-S1"
+            ]
+          },
+          "C3": {
+            "sha256_of": "synthetic sample 5",
+            "cases": [],
+            "filenames": [],
+            "hosting": [],
+            "series": [
+              "C-S1"
+            ]
+          }
+        },
+        "exact_hash_pairs": [
+          "A1/B1",
+          "A1/C1",
+          "B1/C1"
+        ],
+        "visible_cases": [
+          "A-17",
+          "B-24"
+        ],
+        "object_count": 35,
+        "unexpected_hits": [],
+        "private_imports": []
+      }
     }
   ]
 }

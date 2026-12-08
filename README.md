@@ -1,16 +1,12 @@
 # Evaluation von Media Intelligence
 
-Der Standardlauf untersucht die gemeinsame Auswertung synthetischer Medieninformationen durch drei Organisationen. A und B berechnen unabhängig den SHA-256-Wert derselben synthetischen Bytefolge. A veröffentlicht auch einen Dateinamenshinweis und den zugehörigen Fall. B veröffentlicht seine Beobachtung und die Medienreferenz, führt den eigenen Fall aber privat. C dient als auswertende Stelle. Ein Dateiname und die Einordnung als Bild sind synthetische Angaben.
+Der Standardlauf betrachtet den Erkenntnisstand von A. Jede Organisation verwendet einen eigenen API-Prozess und eine eigene PostgreSQL-Datenbank. Die [Falldefinition](three_agencies.json) enthält die synthetischen Eingaben, die Abrufreihenfolge und die Sollantworten.
 
-## Fall und Bewertung
+1. A erfasst drei unterschiedliche SHA-256-Werte für drei Medieninstanzen im eigenen Fall A-17. Vor dem Abruf enthält der lokale Bestand 13 Objekte einschließlich Relationen. Es entsteht kein Treffer.
+2. A ruft B ab. Bs Hashbeobachtung stimmt mit der ersten lokalen Beobachtung überein. Bs Dateinamenshinweis `spur-07.jpg` und die Hosting-Referenz `https://b.invalid/07` beschreiben dieselbe Medieninstanz B1. Über B1 ist der freigegebene Fall B-24 erreichbar. Erwartet werden 22 Objekte und ein Hashpaar.
+3. A ruft C ab. C hat dieselbe Bytefolge unabhängig erfasst und gibt Hashbeobachtung und Medienreferenz frei. Cs Fall bleibt privat. C veröffentlicht die Serie C-S1 mit den Medien C1, C2 und C3. Über den Treffer bei C1 kann A zwei weitere Serienmedien mit eigenen Hashwerten ermitteln. Bei 35 sichtbaren Objekten erwartet A drei paarweise Treffer zwischen A1, B1 und C1. As übrige Hashbeobachtungen bleiben ohne Treffer.
 
-[three_agencies.json](three_agencies.json) definiert die Eingaben, Freigaben, Abrufreihenfolge und erwarteten Antworten. Jede Organisation erhält einen eigenen API-Prozess und eine eigene PostgreSQL-Datenbank. C abonniert beide Quellen. Der Lauf löst jeden Abruf am regulären HTTP-Endpunkt aus.
-
-1. Vor dem Austausch ist Cs Bestand leer.
-2. Nach dem Abruf bei A soll C die Beobachtung über ihre Medienreferenz mit Dateiname und Fall A-17 verbinden können. Ein organisationsübergreifender Treffer steht noch aus.
-3. Nach dem Abruf bei B soll C beide Beobachtungen über denselben SHA-256-Wert korrelieren. Der Treffer führt auf der Seite von A weiterhin zum Fall A-17. Bs privater Fall und die zugehörige Relation dürfen in Cs Bestand nicht erscheinen.
-
-Für jede Phase wertet der Test die Objektliste und die Korrelationsantwort von C aus. Dabei werden die Herkunft der Hashbeobachtungen, Dateinamenshinweise und Fälle je Hashbeobachtung, sichtbare Fälle, Trefferpaare, Fallpfade des Treffers sowie die Sichtbarkeit der privaten Objekte mit den vorgegebenen Erwartungen verglichen.
+Die Auswertung prüft pro Medieninstanz den Hashwert, die Dateinamen, Hosting-Referenzen sowie Fall- und Serienzuordnungen. Für jedes Trefferpaar prüft sie beide Endpunkte und die sichtbaren Kontextpfade. Die Bezeichnungen A1 bis C1 sind Kurzbezeichnungen für die Abbildungen und den Bericht. Alle Kontextbeziehungen werden aus den bei A sichtbaren API-Daten ermittelt.
 
 ## Ausführen
 

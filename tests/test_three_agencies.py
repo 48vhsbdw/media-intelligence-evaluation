@@ -5,25 +5,37 @@ from pathlib import Path
 
 import pytest
 
-from sample_data import hash_fields
+from sample_data import EVENT_TIME, hash_fields
 from scenario_answers import interpret
 
 pytestmark = pytest.mark.live
 CASE = Path(__file__).resolve().parents[1] / "three_agencies.json"
 
 
-def publish(instance, data, content):
-    observation = instance.create("HashArtifact", hash_fields(content), "public")
-    media = instance.create("MediaInstance", {"media_type": "image"}, "public")
-    instance.link("describes", observation, media)
+def publish(instance, data, local):
+    visibility = "private" if local else "public"
     case = instance.create("Case", {"name": data["case"]}, data["case_visibility"])
-    membership = instance.link("belongs-to", media, case)
-    if "filename" in data:
-        hint = instance.create("KeywordArtifact", {"source": "filename", "value": data["filename"]}, "public")
-        instance.link("describes", hint, media)
-    if data["case_visibility"] == "private":
-        return {case["id"], membership["id"]}
-    return set()
+    labels, private_ids = {}, set()
+    series = None
+    if "series" in data:
+        series = instance.create("Series", {"name": data["series"], "description": "Synthetische Medienserie"}, visibility)
+    for record in data["media"]:
+        media = instance.create("MediaInstance", {"media_type": "image"}, visibility)
+        labels[media["id"]] = record["media"]
+        if series is not None:
+            instance.link("instance-of", media, series, visibility)
+        membership = instance.link("belongs-to", media, case, visibility)
+        if not local and data["case_visibility"] == "private":
+            private_ids.update([case["id"], membership["id"]])
+        artifacts = [("HashArtifact", hash_fields(record["content"].encode()))]
+        if "filename" in record:
+            artifacts.append(("KeywordArtifact", {"source": "filename", "value": record["filename"]}))
+        if "hosting" in record:
+            artifacts.append(("HostingReference", {"resource": record["hosting"], "observed_at": EVENT_TIME}))
+        for kind, fields in artifacts:
+            observation = instance.create(kind, fields, visibility)
+            instance.link("describes", observation, media, visibility)
+    return labels, private_ids
 
 
 def test_three_agencies(tmp_path):
@@ -34,12 +46,11 @@ def test_three_agencies(tmp_path):
     from live_setup import running_instance
 
     case = json.loads(CASE.read_text())
-    content = case["file_content"].encode()
     report = {"case": case["title"], "phases": [], "status": "incomplete"}
     output = Path(os.environ.get("SCENARIO_REPORT", tmp_path / "scenario.json"))
     output.write_text(json.dumps(report, indent=2))
     with psycopg.connect(url, autocommit=True) as admin, ExitStack() as stack:
-        organizations = [*case["sources"], case["recipient"]]
+        organizations = case["agencies"]
         instances = {
             org: stack.enter_context(running_instance(admin, url, org, 18201 + i, tmp_path / (org + ".json")))
             for i, org in enumerate(organizations)
@@ -47,9 +58,16 @@ def test_three_agencies(tmp_path):
         recipient = instances[case["recipient"]]
         subscriptions = {}
         hidden_ids = set()
-        for org, data in case["sources"].items():
+        labels = {}
+        contents = set()
+        for org, data in organizations.items():
             provider = instances[org]
-            hidden_ids.update(publish(provider, data, content))
+            names, hidden = publish(provider, data, provider is recipient)
+            labels.update(names)
+            hidden_ids.update(hidden)
+            contents.update(r["content"] for r in data["media"])
+            if provider is recipient:
+                continue
             subscriptions[org] = {"url": provider.url, "key": provider.issue_key(recipient.organization)}
         recipient.configure_subscriptions(subscriptions)
         for phase in case["phases"]:
@@ -57,7 +75,7 @@ def test_three_agencies(tmp_path):
                 recipient.pull(provider=phase["pull"])
             objects = recipient.request("GET", "/objects")["items"]
             hits = recipient.request("GET", "/correlations")["items"]
-            answers = interpret(objects, hits, hidden_ids, hash_fields(content)["value"])
+            answers = interpret(objects, hits, labels, contents, hidden_ids)
             checks = {
                 question: {"expected": expected, "observed": answers[question], "passed": answers[question] == expected}
                 for question, expected in phase["expected"].items()
