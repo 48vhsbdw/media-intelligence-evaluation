@@ -57,6 +57,7 @@ def source_hashes():
         *ROOT.glob("*.py"),
         *ROOT.glob("*.md"),
         *ROOT.glob("tests/*.py"),
+        ROOT / "three_agencies.json",
         ROOT / "pytest.ini",
         ROOT / "Dockerfile",
         ROOT / "compose.yaml",
@@ -69,22 +70,23 @@ def source_hashes():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["model", "full"])
+    parser.add_argument("mode", nargs="?", default="scenario", choices=["scenario", "model", "full"])
     args = parser.parse_args()
     commit = reference_commit()
     server = None
-    if args.mode == "full":
+    if args.mode != "model":
         import psycopg
 
         url = os.environ.get("EVALUATION_DATABASE_URL")
         if not url:
-            parser.error("Full mode requires EVALUATION_DATABASE_URL.")
+            parser.error("Live evaluation requires EVALUATION_DATABASE_URL.")
         with psycopg.connect(url) as connection:
             server = connection.execute("SHOW server_version").fetchone()[0]
     started = datetime.now(timezone.utc)
     folder = ROOT / "results" / (started.strftime("%Y%m%dT%H%M%S%fZ") + "-" + args.mode)
     folder.mkdir(parents=True)
     env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "GIT_OPTIONAL_LOCKS": "0"}
+    env["SCENARIO_REPORT"] = str(folder / "scenario.json")
     report = folder / "tests.xml"
     command = [
         sys.executable,
@@ -98,6 +100,8 @@ def main():
         "--junitxml",
         str(report),
     ]
+    if args.mode == "scenario":
+        command.append("tests/test_three_agencies.py")
     if args.mode == "model":
         command.extend(["-m", "not live"])
     with (folder / "pytest.txt").open("w") as log:

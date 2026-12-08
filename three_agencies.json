@@ -1,0 +1,26 @@
+{
+  "title": "Gemeinsame Auswertung unabhängiger Beobachtungen durch Behörde C",
+  "file_content": "synthetic sample A",
+  "sources": {
+    "org-a": {"case": "A-17", "case_visibility": "public", "filename": "bild-01.jpg"},
+    "org-b": {"case": "B-24", "case_visibility": "private"}
+  },
+  "recipient": "org-c",
+  "phases": [
+    {
+      "name": "Ausgangslage vor dem ersten Abruf",
+      "pull": null,
+      "expected": {"hash_origins": [], "filenames_by_hash_origin": {}, "cases_by_hash_origin": {}, "visible_cases": [], "matches": [], "case_paths": [], "hidden_objects_visible": []}
+    },
+    {
+      "name": "C kennt die Beobachtung und den freigegebenen Kontext von A",
+      "pull": "org-a",
+      "expected": {"hash_origins": ["org-a"], "filenames_by_hash_origin": {"org-a": ["bild-01.jpg"]}, "cases_by_hash_origin": {"org-a": ["A-17"]}, "visible_cases": ["A-17"], "matches": [], "case_paths": [], "hidden_objects_visible": []}
+    },
+    {
+      "name": "C erkennt die unabhängige Übereinstimmung mit B",
+      "pull": "org-b",
+      "expected": {"hash_origins": ["org-a", "org-b"], "filenames_by_hash_origin": {"org-a": ["bild-01.jpg"], "org-b": []}, "cases_by_hash_origin": {"org-a": ["A-17"], "org-b": []}, "visible_cases": ["A-17"], "matches": [["exact-hash", "org-a", "org-b"]], "case_paths": [["org-a", "A-17"]], "hidden_objects_visible": []}
+    }
+  ]
+}

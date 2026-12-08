@@ -111,14 +111,17 @@ class Instance:
         )["key"]
 
     def subscribe(self, url, key):
+        self.configure_subscriptions({"org-a": {"url": url, "key": key}})
+
+    def configure_subscriptions(self, subscriptions):
         self.stop()
         self.directory.write_text(
-            json.dumps({"subscriptions": {"org-a": {"url": url, "key": key}}})
+            json.dumps({"subscriptions": subscriptions})
         )
         self.start()
 
-    def pull(self, expected=200):
-        return self.request("POST", "/subscriptions/org-a/pull", expected=expected)
+    def pull(self, expected=200, *, provider="org-a"):
+        return self.request("POST", f"/subscriptions/{provider}/pull", expected=expected)
 
     def history(self, obj):
         return self.request("GET", f"/objects/{obj['id']}/versions")["items"]

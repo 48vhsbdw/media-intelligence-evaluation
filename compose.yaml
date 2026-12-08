@@ -27,4 +27,4 @@ services:
       - ../media-intelligence:/study/media-intelligence:ro
       - .:/study/media-intelligence-evaluation:ro
       - ./results:/study/media-intelligence-evaluation/results
-    command: [ "python", "run.py", "full" ]
+    command: [ "python", "run.py", "scenario" ]
