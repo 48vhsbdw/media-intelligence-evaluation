@@ -129,7 +129,7 @@ class Instance:
 
 @contextmanager
 def running_instance(admin, admin_url, organization, port, directory):
-    # Pro Test und Organisation entsteht eine eigene Datenbank mit zufälligem Namen.
+    # Each test and organization gets its own database with a random name.
     name = "evaluation_" + uuid4().hex
     database = sql.Identifier(name)
     url = make_url(admin_url).set(drivername="postgresql+psycopg", database=name)
@@ -155,7 +155,7 @@ def running_instance(admin, admin_url, organization, port, directory):
 
 @contextmanager
 def controlled_provider(key):
-    # Der Test legt fest, welches Paket der reguläre Abruf als Nächstes erhält.
+    # The test decides which package the regular pull receives next.
     current = {}
 
     class Handler(BaseHTTPRequestHandler):

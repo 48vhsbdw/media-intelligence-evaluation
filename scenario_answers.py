@@ -1,4 +1,4 @@
-"""Rekonstruierte Befunde aus der lokalen HTTP-Sicht von A."""
+"""Findings reconstructed from the local HTTP view of agency A."""
 from collections import defaultdict
 from hashlib import sha256
 

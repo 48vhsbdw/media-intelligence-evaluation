@@ -29,6 +29,12 @@
           "content": "synthetic sample 1",
           "filename": "spur-07.jpg",
           "hosting": "https://b.invalid/07"
+        },
+        {
+          "media": "B2",
+          "content": "synthetic sample 6",
+          "filename": "spur-08.jpg",
+          "hosting": "https://b.invalid/08"
         }
       ]
     },
@@ -38,18 +44,41 @@
       "media": [
         {
           "media": "C1",
-          "content": "synthetic sample 1"
+          "content": "synthetic sample 1",
+          "series": [
+            "C-S1"
+          ]
         },
         {
           "media": "C2",
-          "content": "synthetic sample 4"
+          "content": "synthetic sample 4",
+          "series": [
+            "C-S1"
+          ]
         },
         {
           "media": "C3",
-          "content": "synthetic sample 5"
+          "content": "synthetic sample 5",
+          "series": [
+            "C-S1",
+            "C-S2"
+          ]
+        },
+        {
+          "media": "C4",
+          "content": "synthetic sample 7",
+          "series": [
+            "C-S2"
+          ]
+        },
+        {
+          "media": "C5",
+          "content": "synthetic sample 8",
+          "series": [
+            "C-S2"
+          ]
         }
-      ],
-      "series": "C-S1"
+      ]
     }
   },
   "phases": [
@@ -139,6 +168,19 @@
               "https://b.invalid/07"
             ],
             "series": []
+          },
+          "B2": {
+            "sha256_of": "synthetic sample 6",
+            "cases": [
+              "B-24"
+            ],
+            "filenames": [
+              "spur-08.jpg"
+            ],
+            "hosting": [
+              "https://b.invalid/08"
+            ],
+            "series": []
           }
         },
         "exact_hash_pairs": [
@@ -148,7 +190,7 @@
           "A-17",
           "B-24"
         ],
-        "object_count": 22,
+        "object_count": 30,
         "unexpected_hits": [],
         "private_imports": []
       }
@@ -222,7 +264,39 @@
             "filenames": [],
             "hosting": [],
             "series": [
-              "C-S1"
+              "C-S1",
+              "C-S2"
+            ]
+          },
+          "B2": {
+            "sha256_of": "synthetic sample 6",
+            "cases": [
+              "B-24"
+            ],
+            "filenames": [
+              "spur-08.jpg"
+            ],
+            "hosting": [
+              "https://b.invalid/08"
+            ],
+            "series": []
+          },
+          "C4": {
+            "sha256_of": "synthetic sample 7",
+            "cases": [],
+            "filenames": [],
+            "hosting": [],
+            "series": [
+              "C-S2"
+            ]
+          },
+          "C5": {
+            "sha256_of": "synthetic sample 8",
+            "cases": [],
+            "filenames": [],
+            "hosting": [],
+            "series": [
+              "C-S2"
             ]
           }
         },
@@ -235,7 +309,7 @@
           "A-17",
           "B-24"
         ],
-        "object_count": 35,
+        "object_count": 53,
         "unexpected_hits": [],
         "private_imports": []
       }

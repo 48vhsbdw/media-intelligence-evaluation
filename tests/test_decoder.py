@@ -11,7 +11,7 @@ def test_d01_reader_rejects_invalid_responses():
                "package_id": "00000000-0000-4000-8000-000000000003",
                "created_at": "2026-01-15T10:00:00Z",
                "sender": "org-a", "recipient": "org-b", "objects": []}
-    # Nur die eingehenden Bytes sind vorgegeben. Der Paketleser validiert sie selbst.
+    # Only the incoming bytes are given. The package reader validates them itself.
     with patch("media_intelligence.pull.HTTPConnection") as connection:
         response = connection.return_value.getresponse.return_value
         response.status = 200

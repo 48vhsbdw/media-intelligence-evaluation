@@ -1,6 +1,6 @@
 from hashlib import md5, sha256
 
-# Zwei kurze Bytefolgen stehen für die ursprüngliche und die veränderte Datei.
+# Two short byte sequences stand for the original and the modified file.
 ORIGINAL = b"synthetic sample A"
 MODIFIED = b"synthetic sample B"
 EVENT_TIME = "2026-01-15T10:00:00Z"

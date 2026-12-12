@@ -16,14 +16,14 @@ def publish(instance, data, local):
     visibility = "private" if local else "public"
     case = instance.create("Case", {"name": data["case"]}, data["case_visibility"])
     labels, private_ids = {}, set()
-    series = None
-    if "series" in data:
-        series = instance.create("Series", {"name": data["series"], "description": "Synthetische Medienserie"}, visibility)
+    series = {}
     for record in data["media"]:
         media = instance.create("MediaInstance", {"media_type": "image"}, visibility)
         labels[media["id"]] = record["media"]
-        if series is not None:
-            instance.link("instance-of", media, series, visibility)
+        for name in record.get("series", []):
+            if name not in series:
+                series[name] = instance.create("Series", {"name": name, "description": "Synthetic media series"}, visibility)
+            instance.link("instance-of", media, series[name], visibility)
         membership = instance.link("belongs-to", media, case, visibility)
         if not local and data["case_visibility"] == "private":
             private_ids.update([case["id"], membership["id"]])
@@ -85,4 +85,4 @@ def test_three_agencies(tmp_path):
     passed = all(check["passed"] for phase in report["phases"] for check in phase["checks"].values())
     report["status"] = "passed" if passed else "failed"
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
-    assert passed, f"Abweichung vom Sollzustand: {output}"
+    assert passed, f"Deviation from the expected state: {output}"

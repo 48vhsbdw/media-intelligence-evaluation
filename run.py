@@ -87,6 +87,7 @@ def main():
     folder.mkdir(parents=True)
     env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "GIT_OPTIONAL_LOCKS": "0"}
     env["SCENARIO_REPORT"] = str(folder / "scenario.json")
+    env["COMPARISON_REPORT"] = str(folder / "comparison.json")
     report = folder / "tests.xml"
     command = [
         sys.executable,

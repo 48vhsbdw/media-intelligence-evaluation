@@ -44,7 +44,7 @@ def assert_pair(b, first, second):
 def test_h01_manual_exchange_private_context_and_keys(agencies):
     a, b = agencies
     first, media, case, describes, belongs = publish_case(a, case_visibility="private")
-    a.create("HashArtifact", hash_fields())  # Privates Vergleichsobjekt beim Anbieter.
+    a.create("HashArtifact", hash_fields())  # Private comparison object at the provider.
     other = b.create("HashArtifact", hash_fields(), "public")
     key = a.issue_key("org-b")
     b.subscribe(a.url, key)
