@@ -12,15 +12,15 @@ Die Auswertung prüft pro Medieninstanz den Hashwert, die Dateinamen, Hosting-Re
 
 Die Referenzimplementierung wird neben diesem Verzeichnis unter `../media-intelligence` auf Commit `9cf77b253f0bfa251db7ea087dd0001d744662f8` erwartet. 
 
-Für den Gesamtlauf mit allen Tests und dem Drei-Behörden-Fall:
+Für den Gesamtlauf mit allen Tests und dem Drei-Behörden-Szenario:
 
 ```sh
 docker compose run --build --rm evaluation python run.py full
 docker compose down
 ```
 
-Der Lauf erzeugt unter `results/` einen neuen Ordner. `scenario.json` enthält die fachlichen Soll- und Ist-Antworten, ihre Einzelbewertungen und die zugrunde liegenden API-Daten. `comparison.json` enthält die Ergebnisse des Vergleichs mit STIX 2.1. `pytest.txt`, `tests.xml` und `environment.json` dokumentieren technische Fehler, Teststatus, Referenzstand, Softwareversionen und Prüfsummen. Eine fehlgeschlagene Bewertung führt zu einem Fehlerstatus. Ein während der Ausführung abgebrochener Fall erhält keinen erfolgreichen Fachbefund.
+Der Lauf erzeugt unter `results/` einen neuen Ordner. `scenario.json` enthält die fachlichen Soll- und Ist-Antworten, ihre Einzelbewertungen und die zugrunde liegenden API-Daten. `comparison.json` enthält die Ergebnisse des Vergleichs mit STIX 2.1. `pytest.txt`, `tests.xml` und `environment.json` dokumentieren technische Fehler, Teststatus, Referenzstand, Softwareversionen und Prüfsummen. Eine fehlgeschlagene Bewertung führt zu einem Fehlerstatus. Ein während der Ausführung abgebrochenes Szenario erhält keinen erfolgreichen Fachbefund.
 
 Bei lokal installierten Testabhängigkeiten und erreichbarem PostgreSQL kann der Lauf mit `python run.py scenario` und gesetzter `EVALUATION_DATABASE_URL` gestartet werden. Der Datenbankbenutzer muss temporäre Datenbanken anlegen dürfen. Die drei lokalen API-Ports 18201 bis 18203 müssen frei sein.
 
-Die ergänzenden Modell- und Integrationstests sind in der [Prüfmatrix](PRUEFMATRIX.md) dokumentiert. Dort ist auch der Vergleich mit STIX 2.1 (C01 bis C09) beschrieben. `python run.py full` führt alle Tests und den Drei-Behörden-Fall aus.
+Die ergänzenden Modell- und Integrationstests sind in der [Prüfmatrix](PRUEFMATRIX.md) dokumentiert. Dort ist auch der Vergleich mit STIX 2.1 (C01 bis C09) beschrieben. `python run.py full` führt alle Tests und das Drei-Behörden-Szenario aus.
